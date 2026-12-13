@@ -1,0 +1,10 @@
+cd C:\Users\_\_\cdddd
+deactivate
+Remove-Item -Recurse -Force .venv
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+
+jeśli apka nie widzi sterownika CD1015 to zainstaluj apke zadgi która zaktualizuje sterowniki :)
+
