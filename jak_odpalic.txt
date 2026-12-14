@@ -8,3 +8,11 @@ pip install -r requirements.txt
 
 jeśli apka nie widzi sterownika CD1015 to zainstaluj apke zadgi która zaktualizuje sterowniki :)
 
+OSA:
+WIN + R -> ncpa.cpl -> ENTER
+Ethernet -> Properties
+TCP/IPv4 -> zmieniami IP -> 10.112.161.10, maske -> 255.255.255.0
+
+
+aby do tego działała komunikacja z RF należy dodać drugi adres IP na karcie
+cmd -> run as admmin -> netsh interface ip add address "Ethernet" 169.254.161.10 255.255.0.0 -> ENTER

@@ -28,9 +28,12 @@ except ImportError:
     FSV3000 = None
 
 try:
-    from OSA_DRIVER.osa_aq637x import AQ637x
+    from OSA_DRIVER.osa_aq637x import AQ637x, OsaCancelled
 except ImportError:
     AQ637x = None
+
+    class OsaCancelled(Exception):  # zaślepka, gdy brak sterownika OSA
+        pass
 
 try:
     from LD_DRIVER.cld_driver import CLD1015Driver
@@ -390,7 +393,12 @@ class MeasurementOrchestrator:
                 osa_dev.set_averaging(int(o["avg"]))
                 self.on_log("[HW] OSA AQ637x połączony.")
             except Exception as exc:
-                self.on_log(f"[WARN] Pomijam OSA AQ637x (brak połączenia): {exc}")
+                self.on_log(f"[WARN] Pomijam OSA AQ637x: {exc}")
+                if osa_dev is not None:        # zwolnienie sesji, gdy konfiguracja się nie powiodła
+                    try:
+                        osa_dev.close()
+                    except Exception:
+                        pass
                 osa_dev = None
 
         return ld_dev, fsv_dev, osa_dev
@@ -524,7 +532,7 @@ class MeasurementOrchestrator:
             ]
         else:
             try:
-                tr = osa_dev.sweep()
+                tr = osa_dev.sweep(cancel=self._cancel_event)
                 wl, p_dbm = tr.peak()
                 res.osa_peak_nm = wl
                 res.osa_peak_dbm = p_dbm
@@ -532,6 +540,8 @@ class MeasurementOrchestrator:
                 res.osa_smsr_db = tr.smsr_db()
                 res.osa_wl_nm = tr.wavelength_nm.tolist()
                 res.osa_level_dbm = tr.level.tolist()
+            except OsaCancelled:
+                return  # STOP użytkownika w trakcie przemiatania
             except Exception as exc:
                 self.on_log(f"[WARN] Błąd odczytu OSA w kroku {res.step}: {exc}")
                 return

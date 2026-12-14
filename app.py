@@ -59,7 +59,7 @@ state = {
     },
     "osa": {
         "enabled": False,
-        "host": "192.168.1.60",
+        "host": "10.112.161.229",
         "port": 10001,
         "center_nm": 1000.0,
         "span_nm": 50.0,
@@ -212,7 +212,6 @@ def build_ui() -> None:
                                     ui.icon(icon, size="19px").classes(f"text-{accent}-400")
                                     ui.label(title).classes("font-bold text-xs text-slate-100")
                                 with ui.row().classes("items-center gap-1"):
-                                    # Strzałki zmiany kolejności w trybie szeregowym
                                     if order_idx is not None:
                                         btn_up = ui.button(
                                             icon="arrow_upward",
@@ -335,7 +334,7 @@ def build_ui() -> None:
 
                 render_pipeline()
 
-            # 2. PODGLĄD WYKRESU + STEROWANIE I LOGI
+            # 2. PODGLĄD WYKRESU + BLOCZEK PIKU RF + STEROWANIE I LOGI
             with ui.card().classes("w-full bg-slate-900 border border-slate-700 p-4"):
                 with ui.row().classes("w-full items-center justify-between mb-2"):
                     with ui.row().classes("items-center gap-2"):
@@ -347,49 +346,81 @@ def build_ui() -> None:
                         tab_osa = ui.tab("Widmo OSA (AQ637x)")
                         tab_trend = ui.tab("Przebieg f_rep")
 
-                with ui.tab_panels(tabs, value=tab_rf).classes("w-full bg-slate-950 rounded border border-slate-800"):
-                    with ui.tab_panel(tab_rf):
-                        rf_chart = ui.echart(
-                            {
-                                "backgroundColor": "transparent",
-                                "tooltip": {"trigger": "axis"},
-                                "grid": {"left": 55, "right": 20, "top": 25, "bottom": 35},
-                                "xAxis": {"type": "category", "name": "MHz", "data": []},
-                                "yAxis": {"type": "value", "name": "dBm", "scale": True},
-                                "series": [{"type": "line", "showSymbol": False, "lineStyle": {"color": "#34d399", "width": 2}, "data": []}],
-                            }
-                        ).classes("w-full h-52")
+                # Wiersz: Wykres po lewej (flex-1) + Bloczek danych piku RF po prawej (w-60)
+                with ui.row().classes("w-full items-stretch gap-3 no-wrap"):
+                    with ui.tab_panels(tabs, value=tab_rf).classes("flex-1 bg-slate-950 rounded border border-slate-800"):
+                        with ui.tab_panel(tab_rf).classes("p-2"):
+                            rf_chart = ui.echart(
+                                {
+                                    "backgroundColor": "transparent",
+                                    "tooltip": {"trigger": "axis"},
+                                    "grid": {"left": 55, "right": 20, "top": 25, "bottom": 35},
+                                    "xAxis": {"type": "value", "name": "MHz", "scale": True},
+                                    "yAxis": {"type": "value", "name": "dBm", "scale": True},
+                                    "series": [
+                                        {
+                                            "type": "line",
+                                            "showSymbol": False,
+                                            "lineStyle": {"color": "#34d399", "width": 2},
+                                            "data": [],
+                                        }
+                                    ],
+                                }
+                            ).classes("w-full h-52")
 
-                    with ui.tab_panel(tab_osa):
-                        osa_chart = ui.echart(
-                            {
-                                "backgroundColor": "transparent",
-                                "tooltip": {"trigger": "axis"},
-                                "grid": {"left": 55, "right": 20, "top": 25, "bottom": 35},
-                                "xAxis": {"type": "category", "name": "nm", "data": []},
-                                "yAxis": {"type": "value", "name": "dBm", "scale": True},
-                                "series": [{"type": "line", "showSymbol": False, "lineStyle": {"color": "#c084fc", "width": 2}, "data": []}],
-                            }
-                        ).classes("w-full h-52")
+                        with ui.tab_panel(tab_osa).classes("p-2"):
+                            osa_chart = ui.echart(
+                                {
+                                    "backgroundColor": "transparent",
+                                    "tooltip": {"trigger": "axis"},
+                                    "grid": {"left": 55, "right": 20, "top": 25, "bottom": 35},
+                                    "xAxis": {"type": "value", "name": "nm", "scale": True},
+                                    "yAxis": {"type": "value", "name": "dBm", "scale": True},
+                                    "series": [
+                                        {
+                                            "type": "line",
+                                            "showSymbol": False,
+                                            "lineStyle": {"color": "#c084fc", "width": 2},
+                                            "data": [],
+                                        }
+                                    ],
+                                }
+                            ).classes("w-full h-52")
 
-                    with ui.tab_panel(tab_trend):
-                        trend_chart = ui.echart(
-                            {
-                                "backgroundColor": "transparent",
-                                "tooltip": {"trigger": "axis"},
-                                "grid": {"left": 65, "right": 20, "top": 25, "bottom": 35},
-                                "xAxis": {"type": "category", "name": "Czas / Krok", "data": []},
-                                "yAxis": {"type": "value", "name": "f_rep [MHz]", "scale": True},
-                                "series": [
-                                    {
-                                        "type": "line",
-                                        "lineStyle": {"color": "#38bdf8", "width": 2},
-                                        "itemStyle": {"color": "#38bdf8"},
-                                        "data": [],
-                                    }
-                                ],
-                            }
-                        ).classes("w-full h-52")
+                        with ui.tab_panel(tab_trend).classes("p-2"):
+                            trend_chart = ui.echart(
+                                {
+                                    "backgroundColor": "transparent",
+                                    "tooltip": {"trigger": "axis"},
+                                    "grid": {"left": 65, "right": 20, "top": 25, "bottom": 35},
+                                    "xAxis": {"type": "category", "name": "Czas / Krok", "data": []},
+                                    "yAxis": {"type": "value", "name": "f_rep [MHz]", "scale": True},
+                                    "series": [
+                                        {
+                                            "type": "line",
+                                            "lineStyle": {"color": "#38bdf8", "width": 2},
+                                            "itemStyle": {"color": "#38bdf8"},
+                                            "data": [],
+                                        }
+                                    ],
+                                }
+                            ).classes("w-full h-52")
+
+                    # BOCZNY BLOCZEK Z DANYMI PIKU RF
+                    with ui.column().classes("w-60 shrink-0 bg-slate-950 rounded border border-slate-800 p-3 justify-center gap-2"):
+                        with ui.row().classes("items-center gap-1.5"):
+                            ui.icon("cell_tower", size="18px").classes("text-emerald-400")
+                            ui.label("Pik RF (FSV3007)").classes("text-xs font-bold text-slate-200")
+                        with ui.column().classes("w-full bg-slate-900/90 border border-slate-800 rounded px-3 py-2.5 gap-2"):
+                            with ui.row().classes("w-full justify-between items-baseline"):
+                                ui.label("Częstotliwość:").classes("text-[11px] text-slate-400")
+                                rf_peak_freq_lbl = ui.label("— MHz").classes("text-xs font-mono font-bold text-emerald-400")
+                            with ui.row().classes("w-full justify-between items-baseline"):
+                                ui.label("Amplituda:").classes("text-[11px] text-slate-400")
+                                rf_peak_amp_lbl = ui.label("— dBm").classes("text-xs font-mono font-bold text-sky-300")
+                            with ui.row().classes("w-full justify-between items-baseline"):
+                                ui.label("Przesunięcie Δf:").classes("text-[11px] text-slate-400")
+                                rf_peak_drift_lbl = ui.label("— kHz").classes("text-[11px] font-mono text-slate-300")
 
                 with ui.row().classes("w-full items-center gap-3 mt-3"):
                     ui.button("Uruchom pomiar (Sprzęt)", icon="play_arrow", color="positive",
@@ -540,7 +571,7 @@ def build_ui() -> None:
                             ui.number("Span [nm]", value=cfg["span_nm"], format="%.2f",
                                       on_change=lambda e: update_cfg("osa", "span_nm", float(e.value or 0))).classes("flex-1")
                         with ui.row().classes("w-full gap-2"):
-                            ui.select([0.05, 0.1, 0.2, 0.5, 1.0, 2.0], label="Res [nm]", value=cfg["res_nm"],
+                            ui.select([0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0], label="Res [nm]", value=cfg["res_nm"],
                                       on_change=lambda e: update_cfg("osa", "res_nm", float(e.value))).classes("flex-1")
                             ui.select(["NORM_HOLD", "NORM_AUTO", "MID", "HIGH1", "HIGH2", "HIGH3"],
                                       label="Czułość", value=cfg["sens"],
@@ -629,8 +660,31 @@ def build_ui() -> None:
     # -----------------------------------------------------------------------
     trend_x: list[str] = []
     trend_y: list[float] = []
+    rf_ref_peak_hz: list[float | None] = [None]
 
     def handle_step_data(res: StepResult) -> None:
+        # Aktualizacja bocznego bloczka z pikiem RF (częstotliwość + amplituda + dryf)
+        peak_hz = res.rf_frep_hz
+        peak_dbm = getattr(res, "rf_peak_dbm", None)
+
+        # Fallback: jeśli brak bezpośredniego f_rep/peak_dbm (np. tryb trace), wyznacz maksimum z widma
+        if (peak_hz is None or peak_dbm is None) and res.rf_freq_mhz and res.rf_level_dbm:
+            idx_max = max(range(len(res.rf_level_dbm)), key=lambda i: res.rf_level_dbm[i])
+            if peak_hz is None:
+                peak_hz = float(res.rf_freq_mhz[idx_max]) * 1e6
+            if peak_dbm is None:
+                peak_dbm = float(res.rf_level_dbm[idx_max])
+
+        if peak_hz is not None:
+            rf_peak_freq_lbl.text = f"{peak_hz / 1e6:.4f} MHz"
+            if rf_ref_peak_hz[0] is None:
+                rf_ref_peak_hz[0] = peak_hz
+            drift_khz = (peak_hz - rf_ref_peak_hz[0]) / 1e3
+            rf_peak_drift_lbl.text = f"{drift_khz:+.2f} kHz"
+
+        if peak_dbm is not None:
+            rf_peak_amp_lbl.text = f"{peak_dbm:.2f} dBm"
+
         if res.rf_frep_hz is not None:
             trend_x.append(f"{res.elapsed_s:.1f}s")
             trend_y.append(round(res.rf_frep_hz / 1e6, 6))
@@ -639,13 +693,15 @@ def build_ui() -> None:
             trend_chart.update()
 
         if res.rf_freq_mhz:
-            rf_chart.options["xAxis"]["data"] = res.rf_freq_mhz
-            rf_chart.options["series"][0]["data"] = res.rf_level_dbm
+            rf_chart.options["series"][0]["data"] = [
+                [float(x), float(y)] for x, y in zip(res.rf_freq_mhz, res.rf_level_dbm)
+            ]
             rf_chart.update()
 
         if res.osa_wl_nm:
-            osa_chart.options["xAxis"]["data"] = res.osa_wl_nm
-            osa_chart.options["series"][0]["data"] = res.osa_level_dbm
+            osa_chart.options["series"][0]["data"] = [
+                [float(x), float(y)] for x, y in zip(res.osa_wl_nm, res.osa_level_dbm)
+            ]
             osa_chart.update()
 
     def handle_progress(frac: float) -> None:
@@ -715,6 +771,9 @@ def build_ui() -> None:
         render_pipeline.refresh()
 
     async def handle_check_conn() -> None:
+        if runner.is_running:
+            log_box.push("[TEST] Pomiar w toku - test połączeń zablokowany (OSA obsługuje jedną sesję).")
+            return
         log_box.push("[TEST] Sprawdzanie połączeń z aktywnymi urządzeniami...")
         loop = asyncio.get_running_loop()
         await loop.run_in_executor(None, runner.check_connections, state)
@@ -724,10 +783,14 @@ def build_ui() -> None:
             return
         trend_x.clear()
         trend_y.clear()
+        rf_ref_peak_hz[0] = None
+        rf_peak_freq_lbl.text = "— MHz"
+        rf_peak_amp_lbl.text = "— dBm"
+        rf_peak_drift_lbl.text = "— kHz"
         progress_bar.value = 0.0
         progress_lbl.text = "0%"
         asyncio.create_task(runner.run_scenario(state, simulate=simulate))
 
 
 build_ui()
-ui.run(title="Laser Lab Orchestrator", host="127.0.0.1", port=8085, show=True, reload=False)
+ui.run(title="LAB - EQ", host="127.0.0.1", port=8085, show=True, reload=False)
