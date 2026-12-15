@@ -8,7 +8,7 @@ pip install -r requirements.txt
 
 jeśli apka nie widzi sterownika CD1015 to zainstaluj apke zadgi która zaktualizuje sterowniki :)
 
-OSA:
+komunikacja z OSA (klawa + ENTER):
 WIN + R -> ncpa.cpl -> ENTER
 Ethernet -> Properties
 TCP/IPv4 -> zmieniami IP -> 10.112.161.10, maske -> 255.255.255.0
@@ -16,3 +16,33 @@ TCP/IPv4 -> zmieniami IP -> 10.112.161.10, maske -> 255.255.255.0
 
 aby do tego działała komunikacja z RF należy dodać drugi adres IP na karcie
 cmd -> run as admmin -> netsh interface ip add address "Ethernet" 169.254.161.10 255.255.0.0 -> ENTER
+
+
+dodalem dostep Zuriha API do publiczej sieci w ustawieniach firewalla
+ustawilem statyczne IP w opcjach Device UHLI
+komunikacja z Lock-in (UHFLI DEV2743) po LAN (1GbE):
+
+1. ustawienie stałego IP na lock-inie (jednorazowo przez USB):
+LabOne (http://127.0.0.1:8006) -> zakładka Device -> sekcja Communication (Network Configuration 1GbE)
+włącz Static IP -> IPv4: 192.168.1.10, maska: 255.255.255.0 -> Save
+odłącz USB -> podepnij kabel LAN do portu 1GbE z tyłu UHFLI (nigdy do ZCtrl!) -> zrestartuj zasilanie lock-ina (przełącznik z tyłu)
+
+2. ustawienie IP na komputerze:
+WIN + R -> ncpa.cpl -> ENTER
+Ethernet -> Properties
+TCP/IPv4 -> zmieniamy IP -> 192.168.1.20, maska -> 255.255.255.0
+
+3. połączenie w LabOne:
+zakładka Config -> Session Manager -> wybierz DEV2743 (1GbE) -> Connect
+(jeśli widzi urządzenie ale nie łączy: WIN + R -> services.msc -> restart usługi Zurich Instruments LabOne Data Server + przepuść ziDataServer.exe w zaporze Windows)
+weryfikacja: zakładka Device -> Interface ma pokazywać 1GbE
+
+
+
+komunikacja jednocześnie z OSA + RF + Lock-in:
+WIN + R -> ncpa.cpl -> ENTER -> Ethernet -> Properties -> TCP/IPv4 -> ustaw IP dla OSA: 10.112.161.10, maska: 255.255.255.0
+
+następnie dodaj adresy dla RF oraz Lock-in:
+cmd -> run as admin:
+netsh interface ip add address "Ethernet" 169.254.161.10 255.255.0.0 -> ENTER
+netsh interface ip add address "Ethernet" 192.168.1.20 255.255.255.0 -> ENTER
