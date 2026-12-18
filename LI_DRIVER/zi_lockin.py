@@ -725,7 +725,6 @@ class ZiLockin:
         if "extrefs" not in self.device:
             raise LockinError("Ten przyrząd nie posiada węzła extrefs.")
         with self.device.set_transaction():
-            self.device.extrefs[extref].demodselect(int(demod))
             self.device.extrefs[extref].enable(int(enable))
 
     def external_reference_locked(self, extref: int = 0) -> bool:
